@@ -1,4 +1,4 @@
-# Master Placement Preparation Checklist 2027
+# Checklist
 
 A clean, zero-dependency To-Do List and live Progress Dashboard built with HTML, CSS, and Vanilla JavaScript.
 

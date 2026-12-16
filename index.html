@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Master Placement Prep 2027 — Progress Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Master Placement Prep 2027</h1>
+          <p class="brand-subtitle" id="todayDateLabel">Placement, GATE DA 2027 &amp; Weekly Targets</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost" id="btnResetChecklist" title="Restore the Master Placement 2027 checklist">
+          <span>Reset Checklist</span>
+        </button>
+        <button type="button" class="btn btn-ghost" id="btnExport" title="Export progress as JSON">
+          <span>Export</span>
+        </button>
+        <label class="btn btn-ghost import-label" title="Import progress from JSON">
+          <span>Import</span>
+          <input type="file" id="inputImport" accept="application/json,.json" hidden />
+        </label>
+        <button type="button" class="btn btn-icon" id="btnThemeToggle" aria-label="Toggle dark mode" title="Toggle theme">
+          <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="iconMoon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Track Switcher (Separates Placement 2027, GATE DA 2027, and Routine Targets) -->
+    <nav class="track-switcher" aria-label="Preparation Track">
+      <button type="button" class="track-pill active" data-track="all">
+        All Tracks <span class="track-badge" id="trackCountAll">0</span>
+      </button>
+      <button type="button" class="track-pill" data-track="placement">
+        Placement 2027 <span class="track-badge" id="trackCountPlacement">0</span>
+      </button>
+      <button type="button" class="track-pill" data-track="gate">
+        GATE DA 2027 (Separate) <span class="track-badge" id="trackCountGate">0</span>
+      </button>
+      <button type="button" class="track-pill" data-track="habits">
+        Routine Targets <span class="track-badge" id="trackCountHabits">0</span>
+      </button>
+    </nav>
+
+    <!-- Live Smart Dashboard -->
+    <section class="dashboard" aria-label="Progress Dashboard">
+      <!-- Overall Progress Card -->
+      <article class="card dash-overview">
+        <div class="ring-wrap">
+          <svg class="progress-ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-track" cx="60" cy="60" r="50" />
+            <circle class="ring-fill" id="overallRing" cx="60" cy="60" r="50" />
+          </svg>
+          <div class="ring-center">
+            <span class="ring-percent" id="overallPercent">0%</span>
+            <span class="ring-caption">Overall</span>
+          </div>
+        </div>
+        <div class="overview-details">
+          <div class="momentum-pill" id="momentumBadge">
+            <span class="pulse-dot"></span>
+            <span id="momentumText">Ready to start</span>
+          </div>
+          <h2 class="overview-heading" id="overviewHeadline">Start checking off topics to track momentum</h2>
+          <p class="overview-sub" id="overviewSub">Checking any topic inside a module automatically moves it into Work in Progress.</p>
+          <div class="stat-grid">
+            <div class="stat-chip">
+              <span class="stat-value" id="statTotal">0</span>
+              <span class="stat-label">Modules</span>
+            </div>
+            <div class="stat-chip stat-wip">
+              <span class="stat-value" id="statWip">0</span>
+              <span class="stat-label">In Progress</span>
+            </div>
+            <div class="stat-chip stat-todo">
+              <span class="stat-value" id="statTodo">0</span>
+              <span class="stat-label">Pending</span>
+            </div>
+            <div class="stat-chip stat-done">
+              <span class="stat-value" id="statDone">0</span>
+              <span class="stat-label">Completed</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Auto-Recognized Work in Progress Spotlight -->
+      <article class="card dash-wip">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <span class="live-indicator" aria-hidden="true"></span>
+              Work in Progress
+            </h2>
+            <p class="card-subtitle">Automatically detected from active &amp; partially completed modules</p>
+          </div>
+          <span class="badge badge-wip" id="wipCountBadge">0 active</span>
+        </div>
+        <div class="wip-list" id="wipSpotlightList">
+          <!-- Populated dynamically -->
+        </div>
+      </article>
+
+      <!-- Category & Topic Breakdown -->
+      <article class="card dash-breakdown">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Area Progress</h2>
+            <p class="card-subtitle" id="topicProgressSummary">0 / 0 topics completed</p>
+          </div>
+          <span class="badge" id="dueAlertBadge">On schedule</span>
+        </div>
+        <div class="category-bars" id="categoryBars">
+          <!-- Populated dynamically -->
+        </div>
+      </article>
+    </section>
+
+    <!-- Main Activity Workspace -->
+    <main class="workspace">
+      <!-- Quick Add Form -->
+      <section class="card composer-card" aria-label="Add Custom Activity">
+        <form id="taskForm" class="composer-form">
+          <div class="composer-main">
+            <input
+              type="text"
+              id="taskTitle"
+              class="input-title"
+              placeholder="Add a custom activity, company prep, or study goal..."
+              maxlength="140"
+              required
+              autocomplete="off"
+            />
+            <button type="submit" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Add Activity</span>
+            </button>
+          </div>
+
+          <div class="composer-options">
+            <div class="option-group">
+              <label for="taskCategory">Category</label>
+              <select id="taskCategory">
+                <option value="Core CS & Coding">Core CS &amp; Coding</option>
+                <option value="Data Science & Backend">Data Science &amp; Backend</option>
+                <option value="Aptitude & Soft Skills">Aptitude &amp; Soft Skills</option>
+                <option value="Projects & Career">Projects &amp; Career</option>
+                <option value="GATE DA 2027">GATE DA 2027</option>
+                <option value="Routine Targets">Routine Targets</option>
+                <option value="Personal">Personal</option>
+              </select>
+            </div>
+            <div class="option-group">
+              <label for="taskPriority">Priority</label>
+              <select id="taskPriority">
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+            <div class="option-group">
+              <label for="taskDue">Target Date</label>
+              <input type="date" id="taskDue" />
+            </div>
+            <div class="option-group option-steps">
+              <label for="taskSteps">Checklist Topics <span class="muted">(optional, comma-separated)</span></label>
+              <input
+                type="text"
+                id="taskSteps"
+                placeholder="e.g. Revise notes, Solve 10 PYQs, Review mistakes"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Filters & Search Toolbar -->
+      <section class="toolbar" aria-label="Filter and Sort Activities">
+        <div class="filter-tabs" role="tablist" aria-label="Status filter">
+          <button type="button" class="tab active" data-filter="all" role="tab" aria-selected="true">
+            All <span class="tab-count" id="tabCountAll">0</span>
+          </button>
+          <button type="button" class="tab" data-filter="in_progress" role="tab" aria-selected="false">
+            In Progress <span class="tab-count" id="tabCountWip">0</span>
+          </button>
+          <button type="button" class="tab" data-filter="todo" role="tab" aria-selected="false">
+            Pending <span class="tab-count" id="tabCountTodo">0</span>
+          </button>
+          <button type="button" class="tab" data-filter="done" role="tab" aria-selected="false">
+            Completed <span class="tab-count" id="tabCountDone">0</span>
+          </button>
+        </div>
+
+        <div class="toolbar-controls">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="searchInput" placeholder="Search topics or modules..." aria-label="Search topics or modules" />
+          </div>
+          <select id="categoryFilter" aria-label="Filter by category">
+            <option value="all">All Categories</option>
+            <option value="Core CS & Coding">Core CS &amp; Coding</option>
+            <option value="Data Science & Backend">Data Science &amp; Backend</option>
+            <option value="Aptitude & Soft Skills">Aptitude &amp; Soft Skills</option>
+            <option value="Projects & Career">Projects &amp; Career</option>
+            <option value="GATE DA 2027">GATE DA 2027</option>
+            <option value="Routine Targets">Routine Targets</option>
+            <option value="Personal">Personal</option>
+          </select>
+          <select id="sortSelect" aria-label="Sort activities">
+            <option value="smart">Smart Order (WIP &amp; Priority)</option>
+            <option value="checklist">Checklist Order (1 → 17)</option>
+            <option value="due">Target Date</option>
+            <option value="progress">Highest Progress</option>
+          </select>
+          <button type="button" class="btn btn-ghost btn-danger-text" id="btnClearCompleted" title="Remove completed activities">
+            Clear Done
+          </button>
+        </div>
+      </section>
+
+      <!-- Activity List -->
+      <section class="task-list" id="taskList" aria-label="Activities List">
+        <!-- Populated dynamically -->
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit Task Modal -->
+  <div class="modal-backdrop hidden" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="editModalTitle">Edit Activity</h3>
+        <button type="button" class="btn btn-icon" id="btnCloseModal" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="editForm" class="modal-body">
+        <input type="hidden" id="editTaskId" />
+        <div class="field">
+          <label for="editTitle">Activity Name</label>
+          <input type="text" id="editTitle" required maxlength="140" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="editCategory">Category</label>
+            <select id="editCategory">
+              <option value="Core CS & Coding">Core CS &amp; Coding</option>
+              <option value="Data Science & Backend">Data Science &amp; Backend</option>
+              <option value="Aptitude & Soft Skills">Aptitude &amp; Soft Skills</option>
+              <option value="Projects & Career">Projects &amp; Career</option>
+              <option value="GATE DA 2027">GATE DA 2027</option>
+              <option value="Routine Targets">Routine Targets</option>
+              <option value="Personal">Personal</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="editPriority">Priority</label>
+            <select id="editPriority">
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="editDue">Target Date</label>
+            <input type="date" id="editDue" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="editNotes">Notes <span class="muted">(optional)</span></label>
+          <textarea id="editNotes" rows="3" placeholder="Add context, links, or reminders..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btnCancelModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite">
+    <span id="toastMessage"></span>
+    <button type="button" class="toast-undo hidden" id="toastUndo">Undo</button>
+  </div>
+
+  <script defer src="checklist-data.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
